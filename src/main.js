@@ -25,7 +25,7 @@
     if (!B.dev && B.story && B.story.begin) B.story.begin();
     requestAnimationFrame(tick);
   };
-  let was = 0, slow = 0, count = 0; B.fps = 60;
+  const feet = new Float32Array(24); let was = 0, slow = 0, count = 0; B.fps = 60;
   function tick(ms) {
     requestAnimationFrame(tick); let dt = Math.min(.05, (ms - was) / 1000 || 0); const raw = (ms - was); was = ms; if (raw > 0 && raw < 500) B.fps += (1000 / raw - B.fps) * .05; if (B.paused) dt = 0;
     B.dt = dt; B.t += dt; B.frame++; B.step(dt);
@@ -35,7 +35,7 @@
   let keep = 0, mow = 0, mowAt = [0, 0];                                      // the long grass lies down round a conversation
   B.step = dt => {
     const P = B.player; if (dt) { P.update(dt); B.cam.update(dt); B.sky.update(dt); B.each('update', dt); } else { B.cam.update(1e-4); B.sky.update(0); if (B.ui && B.ui.update) B.ui.update(0); }
-    const E = B.gl.env; E.uPlayer = [P.x, P.y, P.z]; const eye = B.view ? B.view.eye : B.cam.eye, lv = B.land.water(eye[0], eye[2]); E.uUnder = eye[1] < lv - .02 && B.land.h(eye[0], eye[2]) < lv ? 1 : 0; E.uSea = [0, 0, 0, 0]; mow = B.damp(mow, B.cam.hold ? 1 : 0, 4, dt || .016); if (B.cam.hold) mowAt = [B.cam.at[0], B.cam.at[2]]; E.uMow = [mowAt[0], mowAt[1], 7.5, mow]; E.uQ = B.gl.quality;
+    const E = B.gl.env; E.uPlayer = [P.x, P.y, P.z]; feet.fill(0); let nf = 0; const foot = (x, y, z, r) => { if (nf < 6) { feet[nf*4] = x; feet[nf*4+1] = y; feet[nf*4+2] = z; feet[nf*4+3] = r; nf++; } }; if (P.mode !== 'glide' && P.mode !== 'swim') foot(P.x, P.y, P.z, P.mode === 'sit' ? .5 : .34); if (B.actors && B.actors.people) for (const k in B.actors.people) { const a = B.actors.people[k]; if (!a.hidden && Math.abs(a.x - P.x) < 16 && Math.abs(a.z - P.z) < 16) foot(a.x, a.y, a.z, .32); } E['uFeet[0]'] = feet; const eye = B.view ? B.view.eye : B.cam.eye, lv = B.land.water(eye[0], eye[2]); E.uUnder = eye[1] < lv - .02 && B.land.h(eye[0], eye[2]) < lv ? 1 : 0; E.uSea = [0, 0, 0, 0]; mow = B.damp(mow, B.cam.hold ? 1 : 0, 4, dt || .016); if (B.cam.hold) mowAt = [B.cam.at[0], B.cam.at[2]]; E.uMow = [mowAt[0], mowAt[1], 7.5, mow]; E.uQ = B.gl.quality;
     if (!(B.actors && B.actors.drawsPlayer)) standin(); B.each('draw');
     B.gl.render(B.view ? { eye: B.view.eye, at: B.view.at, up: [0, 1, 0], fov: B.view.fov || .98, focus: B.view.at } : B.cam); B.input.end();
     keep += dt; if (keep > 8 && B.ready && !B.dev) { keep = 0; if ((P.mode === 'walk' || P.mode === 'sit') && !P.busy) B.s.at = [P.x, P.z, P.y, P.yaw]; B.keep(); }

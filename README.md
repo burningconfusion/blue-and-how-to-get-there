@@ -1,5 +1,7 @@
 # Blue, and How to Get There
 
+![Near, in an orange coat, gliding over a crater lake that has not decided what colour to be](pictures/over-the-lake.jpg)
+
 An open world in a browser tab. Everything in it was made by Blue, by accident, on the way home. You fall into it wearing the only thing that isn’t.
 
 You can walk, run, swim, sit down, open your coat and glide, plant sixteen kinds of flower and tree and come back tomorrow to see how they did, read fourteen stones, find twenty-four things that have been in somebody’s pocket, ride a whale, and meet seven gods who have all met Blue and do not agree about anything.
@@ -23,6 +25,9 @@ Open `index.html`. That is the whole game, in one file. It does not need the int
 
 Headphones are nice. So is sitting down.
 
+| ![The village of Hither at dusk, with its lamps lit](pictures/hither-at-dusk.jpg) | ![Smalt, a small girl made of glass, asking what you are](pictures/smalt.jpg) |
+|---|---|
+
 ## What is true
 
 The world is made up. The blues are not.
@@ -42,7 +47,7 @@ The world is made up. The blues are not.
 
 ## How it is made
 
-By hand, in plain JavaScript and WebGL 2, with no libraries, no pictures and no recordings. Every leaf, wave, face and note is worked out by the code as you go. It is meant to look like *aizuri-e*, the Japanese prints made only in blue.
+By hand, in plain JavaScript and WebGL 2, with no libraries, no picture files and no recordings (the pictures on this page are photographs of the game). Every leaf, wave, face and note is worked out by the code as you go. It is meant to look like *aizuri-e*, the Japanese prints made only in blue.
 
 - `src/` is the world, a file for each part of it.
 - `dev.html` runs it from those files.

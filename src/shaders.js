@@ -31,11 +31,15 @@
     float f = 1.-exp(-pow(d*uFog, 1.35)); f *= mix(1., .55, smoothstep(0., 260., max(p.y,uEye.y)));
     dir.y = max(dir.y*.7, .0); return mix(c, skyCol(normalize(dir)), clamp(f,0.,.985));
   }
+  uniform vec4 uFeet[6];                                                                          // whoever is standing about nearby: joins them to their shadows
+  float feet(vec3 p){ float k = 1.; vec2 a = -uLightDir.xz/max(length(uLightDir.xz),.001)*.62*(1.-uLightDir.y*.8); float l = dot(a,a)+.0001;
+    for (int i = 0; i < 6; i++) { vec4 f = uFeet[i]; if (f.w <= 0.) continue; vec2 d = p.xz-f.xz; if (dot(d,d) > 2.) continue; float q = length(d-a*clamp(dot(d,a)/l,0.,1.)); k = min(k, max(smoothstep(f.w*.5,f.w,q), smoothstep(.06,.3,abs(p.y-f.y)))); }
+    return k; }
   float shade(vec3 p, float nl){
     vec4 s = uShadowM*vec4(p,1.); vec3 q = s.xyz*.5+.5; float e = max(abs(s.x),abs(s.y)); if (e > .98 || q.z > 1.) return 1.;
     float b = .0004+.0008*(1.-nl), r = 0.; const float o = 1./2048.;
     r += texture(uShadow, vec3(q.xy+vec2(-.6,-.3)*o, q.z-b)); r += texture(uShadow, vec3(q.xy+vec2(.7,-.6)*o, q.z-b)); r += texture(uShadow, vec3(q.xy+vec2(-.2,.8)*o, q.z-b)); r += texture(uShadow, vec3(q.xy+vec2(.6,.5)*o, q.z-b));
-    return mix(r*.25, 1., smoothstep(.8,.98,e));
+    return mix(r*.25, 1., smoothstep(.8,.98,e))*feet(p);
   }
   vec3 inked(vec3 al, vec3 n, vec3 p, float sh){                                                 // light in bands, the way ink is laid
     float nl = dot(n, uLightDir), g = (n4(p.xz*1.7+p.y*1.3).y-.5)*.16;
