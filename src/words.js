@@ -5,7 +5,7 @@ B.words = {
 
   names: {
     near: 'Near', watchet: 'Watchet', bice: 'Bice', plunket: 'Plunket', perse: 'Perse', zaffre: 'Zaffre', smalt: 'Smalt', bent: 'Bent', satin: 'Satin', tuesday: 'Tuesday',
-    nothing: 'Nothing-There', overseas: 'Overseas', vat: 'Vat', slant: 'Slant', metres: 'Metres', mistook: 'Mistook', hour: 'The Hour', once: 'Once', blue: 'Blue', folk: 'Someone from Hither',
+    nothing: 'Nothing-There', overseas: 'Overseas', vat: 'Vat', slant: 'Slant', metres: 'Metres', mistook: 'Mistook', hour: 'The Hour', once: 'Once', blue: 'Blue', folk: 'A neighbour',
   },
 
   places: {
@@ -120,7 +120,7 @@ B.words = {
 
   /* said by nobody in particular, once each */
   notes: {
-    open: 'Hold Space to open your coat', openTouch: 'Hold the jump button to open your coat', walk: 'W A S D to walk. Move the mouse to look about.', run: 'Hold Shift to run.', flap: 'In the air, press Space again to flap.', dive: 'Look down to go faster. Look up to climb.', plant: 'Press F to plant something.', sit: 'Press C to sit down.', book: 'Press Tab to read the guidebook.', touch: 'Left thumb walks. Right thumb looks.',
+    open: 'Hold Space to open your coat', openTouch: 'Hold the jump button to open your coat', walk: 'W A S D to walk. Move the mouse to look about.', run: 'Hold Shift to run.', flap: 'In the air, press Space again to flap.', swim: 'W A S D to swim. The jetty is ahead of you.', swimTouch: 'Left thumb swims. The jetty is ahead of you.', dive: 'Look down to go faster. Look up to climb.', plant: 'Press F to plant something.', sit: 'Press C to sit down.', book: 'Press Tab to read the guidebook.', touch: 'Left thumb walks. Right thumb looks.',
     edge: 'It moved.', breath: 'Out of flaps. Land for a moment.', stray: 'A stray. It has gone up your sleeve.', strayMore: 'Another flap.', gone: 'Things have grown while you were away.', carry: 'It is heavier than you are. No flying.', carryLost: '',
   },
 };

@@ -15,7 +15,7 @@
     const dx = a.x - P.x, dz = a.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), ux = dx/d, uz = dz/d, mx = P.x + dx*.56, mz = P.z + dz*.56, my = (a.y + P.y)/2, tallscreen = innerWidth < innerHeight; let best = null;
     for (const side of [1, -1]) for (const [out, back] of tallscreen ? [[1.7, 3.3 + d*.3], [1.3, 3.8 + d*.3], [2.4, 2.8 + d*.3], [1.9, 4.6]] : [[2.3 + d*.75, .9], [2.1 + d*.6, 1.7], [1.7 + d*.45, 2.2], [2.4 + d*.7, -.6], [1.5, 3.2]]) {
       const o = out, e = [mx - uz*side*o - ux*back, 0, mz + ux*side*o - uz*back], g = B.land.ground(e[0], e[2], my + 2.5).y; e[1] = Math.max(my + tall + .3, g + .75); const q = [e[0], e[2]]; B.land.bump(q, e[1] - .4, .45, .8);
-      let blocked = 0; for (const [tx, tz, ty] of [[P.x, P.z, P.y + 1.45], [a.x, a.z, a.y + tall * 1.2]]) for (let k = .12; k < .9; k += .09) { const x = e[0] + (tx - e[0])*k, z = e[2] + (tz - e[2])*k, y = e[1] + (ty - e[1])*k, w = [x, z]; B.land.bump(w, y - .1, .12, .2); if (w[0] !== x || w[1] !== z || B.land.h(x, z) > y - .1 || B.land.solid(x, y, z)) blocked += 1; }
+      let blocked = 0; for (const [tx, tz, ty] of [[P.x, P.z, P.y + 1.45], [a.x, a.z, a.y + tall * 1.2]]) for (let k = .03; k < .9; k += .08) { const x = e[0] + (tx - e[0])*k, z = e[2] + (tz - e[2])*k, y = e[1] + (ty - e[1])*k, w = [x, z]; B.land.bump(w, y - .1, .12, .2); if (w[0] !== x || w[1] !== z || B.land.h(x, z) > y - .1 || B.land.solid(x, y, z)) blocked += 1; }
       const cost = Math.hypot(q[0]-e[0], q[1]-e[2]) * 3 + Math.max(0, g + .75 - my - tall - .3) + blocked * 1.5 + back * .15 + (B.turn(B.cam.yaw, Math.atan2(mx - e[0], mz - e[2])) ** 2) * .1; if (!best || cost < best.cost) best = { cost, eye: e }; }
     return { eye: best.eye, at: [mx, my + tall * (tallscreen ? .55 : .74), mz], fov: tallscreen ? .92 : .74 };
   }
@@ -30,6 +30,7 @@
     };
     try { await fn(c); } finally { if (who) { who.talking = 0; who.held = false; if (a) a.look = null; } B.cam.hold = null; B.s.met[id] = (B.s.met[id] || 0) + 1; S.talking = null; S.quietUntil = B.t + .4; P.busy = Math.max(0, P.busy - 1); B.emit('hush', id); B.keep(); }
   }
+  let turn2 = 0; const nth2 = l => l[turn2++ % l.length];
   const murmur = (w, t, s) => ui('murmur', w, S.fill(t), s);
   const nth = (id, l) => l[((B.s.met[id] || 0)) % l.length], pickOne = l => l[Math.random() * l.length | 0];
 
@@ -51,7 +52,7 @@
         await say('Nobody’s ever met Blue except the gods. There’s seven of those and they all tell you something different. Bice says that’s how you can tell they’re gods.');
         await say('Everybody who goes looking for Blue just keeps walking. But you’re near. Maybe you could get near it.');
         await say('Here. These are forget-me-nots. You put them in the ground and wait. That’s all there is to it.'); give('forgetmenot', 12);
-        await say('And you can have this. It’s the guidebook. It’s not very good.'); f.book = 1; ui('toast', B.words.notes[B.touch ? 'touch' : 'book']); if (!B.touch) setTimeout(() => ui('toast', B.words.notes.plant), 5200);
+        await say('And you can have this. It’s the guidebook. It’s not very good.'); f.book = 1; ui('toast', B.words.notes[B.touch ? 'touch' : 'book']); if (!B.touch) setTimeout(() => B.s.plants.length || ui('toast', B.words.notes.plant), 5200);
         return;
       }
       if (B.s.word && !f.wWord) { f.wWord = 1; await say('SAY IT AGAIN.'); await pick('{Word}.'); await say('{Word}!'); await say('…{word}. It’s good, isn’t it? It’s got a good front on it.'); await say('I’ve told everybody. I’ve told everybody three times.'); return; }
@@ -88,7 +89,7 @@
         await say('Can I ask you something? There’s a poppy. A blue one. It grows up the mountain, right up, where it’s all wind.'); await say('I’ve grown everything there is, and I’ve never grown that. I’ve had nine goes. It comes up, it has a look round, and it dies. It doesn’t make a fuss. That’s the worst of it.');
         await say('And I can’t get up there. Not on these knees.'); await say('That’s the last of my seed. Don’t bring one down to me, it’ll only die to be polite. Put them where they want to be. Somewhere I can see from the bench.'); give('poppy', 3); return;
       }
-      if (f.bDay !== B.s.day) { f.bDay = B.s.day; await say(nth('bice', ['Back again. Hold your hands out.', 'I split the agapanthus. Nobody’s ever split an agapanthus and had nowhere to put it and been happy.', 'These want a home. I’ve run out of garden and I’ve started on the road.'])); const g = pickOne([['bluebell', 5], ['cornflower', 6], ['hydrangea', 3], ['nigella', 5], ['borage', 4], ['agapanthus', 4]]); give(...g); return; }
+      if (f.bDay !== B.s.day) { f.bDay = B.s.day; const any = pickOne([['bluebell', 5], ['cornflower', 6], ['hydrangea', 3], ['nigella', 5], ['borage', 4]]), [t, g] = nth('bice', [['Back again. Hold your hands out.', any], ['I split the agapanthus. Nobody’s ever split an agapanthus and had nowhere to put it and been happy.', ['agapanthus', 4]], ['These want a home. I’ve run out of garden and I’ve started on the road.', any]]); await say(t); give(...g); return; }
       await say(nth('bice', ['People say talk to them. I don’t talk to them. I listen, and I’m usually told off.', 'You can’t hurry a garden. You can annoy it.', 'If you brush the bluebells they’ll give you a note. Put them in a row and walk along it. I had a go at a hymn.', 'Get a delphinium up to its full height, stand next to it and jump. I shan’t tell you what happens. I’ll only say I was a younger woman.', 'That’s bindweed. We don’t say its name.', 'I lost a trowel, years ago. It’ll turn up when I stop needing it.']));
     },
 
@@ -112,7 +113,7 @@
       const f = F(), n = count(B.s.stones || B.s.stories), told = f.perse || 0;
       if (!B.s.met.perse) {
         await say('Don’t touch that. Or that. You may touch that one, it’s mostly damp.'); await say('I am Perse. I keep what is known. It is not a heavy job.'); await say('There are fourteen stones on this island with things written on them, and whoever put them up had no idea of filing.');
-        await say('I have been to eleven. I’m not good with heights. Or boats. Or the outside.'); const a = await pick('I’ll read them for you.', 'What do they say?'); await say(a ? 'How it all came about. Who said what to whom. And never, not once, the end of it.' : 'Would you? Properly? People skim.'); await say('Come and tell me when you have. I pay in seeds. People used to leave them in the books to keep their place.'); return;
+        await say('I have been to eleven. I’m not good with heights. Or boats. This desk is as far outside as I go.'); const a = await pick('I’ll read them for you.', 'What do they say?'); await say(a ? 'How it all came about. Who said what to whom. And never, not once, the end of it.' : 'Would you? Properly? People skim.'); await say('Come and tell me when you have. I pay in seeds. People used to leave them in the books to keep their place.'); return;
       }
       if (B.s.word && !f.eWord) { f.eWord = 1; await say('I’ve put it in. The word. I had to give it a line to itself.'); await say('I tried to define it, and I couldn’t. I went through every book in the building.'); await say('So it just says, “{word}: see Near.”'); await tell('She shows you the page. It is the last one. She has drawn a small careful box where the colour ought to go.'); return; }
       if (n > told) {
@@ -128,7 +129,7 @@
     zaffre: async ({ say, pick, give, tell }) => {
       const f = F(), K = B.at.kiln;
       if (!B.s.met.zaffre) {
-        await say('Mind the heat. It’s blue in the middle. That’s the bit that bites.'); await say('You’re the one who fell. Watchet’s told me. Watchet’s told me three times.'); await say('You’ll have seen my girl, out on the road. Small. You can see the road through her, a bit.');
+        await say('Mind the heat. It’s blue in the middle. That’s the bit that bites.'); await say('You’re the one who fell. Watchet’s told me. Watchet’s told me three times.'); { const g = body('smalt'); await say((g && Math.hypot(g.x - P.x, g.z - P.z) < 25 ? 'That’s my girl, over there. Small.' : 'You’ll have seen my girl, out on the road. Small.') + ' You can see the road through her, a bit.'); }
         await say('She’s glass. I made her. It was the best blue I ever had, that batch, and I thought, I’m not wasting this on a jug.'); await say('Nobody told me it doesn’t keep, that sort. It goes. From the edges. She was like the middle of the sky when she was new.');
         const a = await pick('Can it be mended?', 'Does she know?'); await say(a ? 'Some days. Those are the hard ones. Not for her.' : 'No. There’s nothing you could think of that I haven’t thought of at four in the morning.'); await say('What I’d like is for her to get home of an evening. That’s the size of it, now. She can’t hold the way in her head.'); await say('She’ll stop for a flower, though. She’s always stopped for a flower.');
         await say('If there were some along the last bit of the road, by here. Seven, or eight. She’d come along them like stepping stones.'); f.zAsk = 1; give('forgetmenot', 8); return;
@@ -215,7 +216,7 @@
         await say('There, now. That’s a good strong…'); await say('Hang on. What’s that on the top of it?'); await pick('It’s flowering.'); await say('I know it’s flowering. That’s not one of ours. That’s not blue. I’ve had my arms in this plant since the world began and I’ve never seen it do that.'); await say('Mind you. I’ve never had one left long enough to flower.');
         await say('So that’s what’s been in it. All this time. The thing you make blue out of isn’t blue.'); await say('There was another one with Blue, you know. That day. Went straight down the middle of the yard and didn’t touch a thing. I thought, well, there’s somebody who doesn’t need anything doing to them.'); await say('Here. It’s only a knack. You put a thing in the ground, and then you take your hand away as if you meant it.'); await gift('vat'); return;
       }
-      if ((B.s.seeds.woad || 0) + near('woad', v.x, v.z, 34) < 3) give('woad', 4); await say(near('woad', v.x, v.z, 34) ? 'Coming along. Three, I said. Let them get their height.' : 'Three woad, round the pool. I’m not going anywhere.');
+      if ((B.s.seeds.woad || 0) + near('woad', v.x, v.z, 34) < 3) give('woad', 4); await say(B.s.plants.some(p => p[0] === 'woad' && Math.hypot(p[1] - v.x, p[2] - v.z) < 34) ? 'Coming along. Three, I said. Let them get their height.' : 'Three woad, round the pool. I’m not going anywhere.');
     },
     slant: async ({ say, pick, tell }) => {
       if (B.s.gods.slant) { await say(nth('slant', ['Better. You’ve been practising standing.', 'Do you like it? It’s the same as last time. You’ve moved.', 'Left a bit. I’m not telling you why.'])); return; }
@@ -288,7 +289,7 @@
     if (f.ended) { h.push('You have got there. You can stay as long as you like.'); if (!s.gods.once) h.push('Every so often the moon is blue. There is a ring of stones on an islet in the east, and somebody shy.'); }
     else if (all()) return ['You have met all seven. None of them agree. There is nowhere left to go.', 'You could sit down.'];
     else {
-      h.push(`Seven gods have met Blue. You have met ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][met()]} of them.`);
+      h.push(`Seven gods have met Blue. You have met ${['none', 'one', 'two', 'three', 'four', 'five', 'six', 'all'][GODS.filter(g => s.gods[g] || s.met[g]).length]} of them.`);
       const g = {
         vat: f.vatAsk ? 'Vat wants three woad plants grown beside the top pool.' : 'East: a hill cut into steps, with water on it that gets darker as you climb.', mistook: 'North-west of the lake there is a hole. Falling into it is said to be the only way in. Flying does not count, and nor does climbing.',
         overseas: f.carry === 'carrying' ? 'You are carrying a piece of a god to the sea. The jetty would do. It talks.' : 'There is a road up the mountain to a quarry. Something in it is larger than a quarry ought to have.', slant: 'In the west wood there is a worn place on the ground, as if a great many people had stood in exactly one spot.',
@@ -304,15 +305,16 @@
     const s = B.s; let fresh = !s.met.watchet; const jumped = sessionStorage.getItem('blue-new'); sessionStorage.removeItem('blue-new'); P.busy++; S.titling = !jumped; ui('hud', false); B.audio && B.audio.music && B.audio.music.mood('title');
     if (!jumped) { const r = await ui('title'); if (r === 'new' && s.last) { B.forget(); B.noSave = true; sessionStorage.setItem('blue-new', '1'); location.reload(); return; } if (r === 'new') fresh = true; }
     await ui('fade', 1, .9, '#e8f0f5'); S.titling = false; B.view = null; P.busy = Math.max(0, P.busy - 1); ui('hud', true); B.audio && B.audio.music && B.audio.music.mood('calm');
-    if (fresh || !s.at) { B.sky.hour = 8.2; P.x = 70; P.z = 790; P.y = 400; P.vx = 0; P.vy = -4; P.vz = -4; P.yaw = Math.PI; B.cam.yaw = Math.PI; B.cam.pitch = .9; P.mode = 'air'; P.top = 400; B.cam.snap = true; ui('fade', 0, 2.5, '#e8f0f5'); await wait(1.6); if (P.mode === 'air') ui('toast', B.words.notes[B.touch ? 'openTouch' : 'open']); await wait(6); if (P.mode === 'glide') ui('toast', B.words.notes.dive); S.tips = ['walk', 'flap', 'run', 'sit']; if (B.touch) S.tips = ['touch']; if (B.fauna && B.fauna.whale && B.fauna.whale.cue) B.fauna.whale.cue(40); }
+    if (fresh || !s.at) { B.sky.hour = 8.2; P.x = 70; P.z = 790; P.y = 400; P.vx = 0; P.vy = -4; P.vz = -4; P.yaw = Math.PI; B.cam.yaw = Math.PI; B.cam.pitch = .9; P.mode = 'air'; P.top = 400; B.cam.snap = true; ui('fade', 0, 2.5, '#e8f0f5'); B.cam.settle = 1; await wait(1.6); const T = B.touch ? 'Touch' : ''; for (let i = 0; i < 40 && P.mode === 'air' && P.y > 6; i++) { if (i % 5 === 0) ui('toast', B.words.notes['open' + T]); await wait(1); } await wait(3); if (P.mode === 'glide') ui('toast', B.words.notes.dive); S.tips = ['walk', 'flap', 'run', 'sit']; if (B.touch) S.tips = ['touch']; if (B.fauna && B.fauna.whale && B.fauna.whale.cue) B.fauna.whale.cue(40); }
     else { ui('fade', 0, 1.6, '#e8f0f5'); if (s.plants.length && Date.now() - s.last > 6e5) { await wait(2); ui('toast', B.words.notes.gone); } }
   };
 
+  const level = b => (P.mode === 'walk' || P.mode === 'sit') && Math.abs(P.y - b.y) < 1.6;
   S.init = () => {
     if (B.at.beach) { B.at.penguins.x = B.at.beach.x; B.at.penguins.z = B.at.beach.z; B.at.penguins.y = B.land.h(B.at.beach.x, B.at.beach.z); }      // fauna.js found them a better beach
     const ids = Object.keys(T).filter(k => k !== 'folk');
-    for (const id of ids) B.act.add({ at: () => { const b = body(id); return b ? [b.x, b.y + .5, b.z] : null; }, r: id === 'tuesday' || id === 'satin' ? 2.8 : 2.9, label: () => B.s.met[id] ? 'Talk to ' + B.words.names[id] : 'Say hello', when: () => { const b = body(id); return b && !b.hidden && !S.talking && !S.ending && B.t > (S.quietUntil || 0) && (B.s.met.watchet || id === 'watchet'); }, go: () => talk(id, T[id]) });
-    if (B.actors && B.actors.people) for (const id in B.actors.people) if (!ids.includes(id) && id !== 'near') { const b = B.actors.people[id]; B.act.add({ at: () => [b.x, b.y + .5, b.z], r: 2.5, label: 'Say hello', when: () => !S.talking && !S.ending && B.t > (S.quietUntil || 0) && B.s.met.watchet, go: () => talk(id, T.folk) }); }
+    for (const id of ids) B.act.add({ at: () => { const b = body(id); return b ? [b.x, b.y + .5, b.z] : null; }, r: id === 'tuesday' || id === 'satin' ? 2.8 : 2.9, label: () => B.s.met[id] ? 'Talk to ' + B.words.names[id] : 'Say hello', when: () => { const b = body(id); return b && !b.hidden && !S.talking && !S.ending && level(b) && B.t > (S.quietUntil || 0) && (B.s.met.watchet || id === 'watchet'); }, go: () => talk(id, T[id]) });
+    if (B.actors && B.actors.people) for (const id in B.actors.people) if (!ids.includes(id) && id !== 'near') { const b = B.actors.people[id]; B.act.add({ at: () => [b.x, b.y + .5, b.z], r: 2.5, label: 'Say hello', when: () => !S.talking && !S.ending && level(b) && B.t > (S.quietUntil || 0) && B.s.met.watchet, go: () => talk(id, T.folk) }); }
     for (const id in G) B.act.add({ at: () => { const g = god(id); if (!g) return null; const a = g.at(); return a && g.near() ? [P.x + (a[0]-P.x)*.01, P.y + .5, P.z + (a[2]-P.z)*.01] : null; }, r: 3, label: () => id === 'nothing' && !B.s.gods.nothing ? 'Say hello to nobody' : (B.s.gods[id] || B.s.met[id] ? 'Talk to ' + B.words.names[id] : 'Say hello'), when: () => { const g = god(id); return g && g.near() && g.ready() && !S.talking && !S.ending && B.t > (S.quietUntil || 0); }, go: () => talk(id, G[id]) });
     B.act.add({ at: () => P.mode === 'sit' && B.s.gifts.hour && !S.ending && P.sat > 1 ? [P.x, P.y + .4, P.z] : null, r: 2, label: 'Stay until…', go: async () => { P.busy++; const i = await ui('choose', ['Early', 'The middle of the day', 'The blue hour', 'The middle of the night', 'I’m all right here.']); P.busy = Math.max(0, P.busy - 1); if (i < 4) S.goal = [6, 12, 18.7, 23][i]; } });
     if (F().carry === 'carrying' && B.gods && B.gods.carry) B.gods.carry(true); if (F().bent && B.audio && B.audio.music && B.audio.music.bent) B.audio.music.bent(true);
@@ -325,13 +327,14 @@
   B.on('stray', n => { if (n === 1) ui('toast', B.words.notes.stray); else if (n % 5 === 0) ui('toast', B.words.notes.strayMore); });
   let edge = -99; B.on('edge', () => { if (B.t - edge > 25) { edge = B.t; ui('toast', B.words.notes.edge); } }); B.on('nobreath', () => { if (!F().tipBreath) { F().tipBreath = 1; ui('toast', B.words.notes.breath); } });
 
-  let been = null, hourSaid = 0, tip = 0, carried = 0;
+  let swam = 0, wrong = 0, been = null, hourSaid = 0, tip = 0, carried = 0;
   S.update = dt => {
     for (let i = waits.length - 1; i >= 0; i--) if (B.t >= waits[i][0]) { const r = waits[i][1]; waits.splice(i, 1); r(); } for (let i = untils.length - 1; i >= 0; i--) if (untils[i][0]()) { const r = untils[i][1]; untils.splice(i, 1); r(); }
     const f = F(), A = B.at;
     if (S.titling) { const a = .35 + Math.sin(B.t * .02) * .35, r = 150; const x = 60 + Math.sin(a) * r, z = 560 + Math.cos(a) * r * .9; B.view = { eye: [x, 34 + Math.sin(B.t * .05) * 4, z], at: [60, 30, 300], fov: .82 }; if (B.sky.hold === null) B.sky.hold = 7.2; return; } if (B.sky.hold === 7.2 && !B.dev) B.sky.hold = null;
     /* arriving somewhere */
     let here = null; for (const k in B.words.places) { const p = A[k]; if (!p) continue; const r = k === 'lake' ? 118 : k === 'peak' ? 90 : (p.r || 24) * 1.15; if (Math.hypot(P.x - p.x, P.z - p.z) < r) { const y = p.y === undefined ? B.land.h(p.x, p.z) : p.y; if (P.y > y + 60 || P.y < y - 40) continue; here = k; break; } } if (here !== been) { if (here && !P.busy) { been = here; if (!S.lastSaid || S.lastSaid[here] === undefined || B.t - S.lastSaid[here] > 150) { (S.lastSaid = S.lastSaid || {})[here] = B.t; ui('place', B.words.places[here]); } f['been_' + here] = 1; } else if (!here) been = null; }
+    if (P.mode === 'swim' && !B.s.met.watchet && !B.dev && !P.busy && B.t > swam) { swam = B.t + 14; ui('toast', B.words.notes[B.touch ? 'swimTouch' : 'swim']); }
     /* Watchet comes running, once */
     if (!B.s.met.watchet && !B.dev && !P.busy && P.mode === 'walk' && !P.on && P.y > 0) { const w = body('watchet'); S.down = (S.down || 0) + dt;
       if (w && S.down > 2.2 && !S.talking) { let d = Math.hypot(w.x - P.x, w.z - P.z);
@@ -341,6 +344,7 @@
     /* a stone, being carried */
     if (f.carry === 'carrying') { const q = A.quarry, j = A.jetty, tot = Math.hypot(q.x - j.x, q.z - j.z), left = Math.hypot(P.x - j.x, P.z - j.z), k = Math.min(CARRY.length, Math.floor((1 - left / tot) * (CARRY.length + 1.2))); if (k > (f.carrySaid || 0) && !P.busy) { murmur('overseas', CARRY[f.carrySaid || 0], 5); f.carrySaid = (f.carrySaid || 0) + 1; }
       if (left < 26 && !P.busy && (P.mode === 'walk' || P.mode === 'swim')) { f.carry = 'done'; talk('overseas', async ({ say, pick, tell }) => { await say('Is that it?'); await pick('That’s it.'); await tell('It says nothing for some time. A wave comes in, and goes out again.'); await say('It is bluer than I am.'); await pick('It’s only water.'); await say('Is it expensive?'); await pick('No. It’s just lying there.'); await say('Just lying there.'); await say('For anybody.'); await tell('You feel it get lighter. Not much.'); await say('I had bright places in me, once. Flecks. When Blue came to me there was another one with it, and it went through and left those behind, and then they went out. I put the price up, to make up for it.'); await say('Put me down. Near it. No, nearer than that. There.'); await say('You had better have the weight. I shan’t be needing it. I am going to lie here for nothing.'); B.gods.carry(false); await gift('overseas'); }, { shot: false }); } }
+    { const m = god('mistook'); if (m && !B.s.gods.mistook && !m.ready() && m.near() && P.mode === 'walk' && P.y < A.slip.y + 30 && !P.busy) { wrong += dt; if (wrong > 1.6 && B.t > (S.wrongAt || 0)) { S.wrongAt = B.t + 30; murmur('mistook', nth2(['No, no, no. You came in the RIGHT way. Go back up and FALL.', 'I’m not looking. I’m not looking until you’ve fallen in properly.', 'All the way from the top! Coat shut! Whoops, and in you go!']), 7); } } else wrong = 0; }
     /* a walk at dusk */
     const h = god('hour'); if (h && !B.s.gods.hour && h.near() && B.sky.isBlueHour() && !P.busy && B.t > hourSaid) { const i = S.hourLine || 0; if (i < HOUR.length) { murmur('hour', HOUR[i], 6); S.hourLine = i + 1; hourSaid = B.t + 13; } } if (!B.sky.isBlueHour()) S.hourLine = 0;
     /* staying until */

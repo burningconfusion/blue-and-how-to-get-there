@@ -20,6 +20,7 @@
     const I = B.input, L = B.land, held = P.busy > 0, [mx, my] = held ? [0, 0] : I.move(), want = hypot(mx, my), hit = k => !held && I.hit[k], down = k => !held && I.down[k];
     P.most = P.maxBreath() + (P.courage > 0 ? 3 : 0); P.courage = max(0, (P.courage || 0) - dt); const free = B.s.gifts.nothing && !P.carry;
     /* looking about */
+    if (C.settle) { C.settle += Math.abs(I.look[0]) + Math.abs(I.look[1]); if (C.settle > 1.03) C.settle = 0; else if (P.mode !== 'air') { C.pitch = B.damp(C.pitch, .26, P.mode === 'glide' ? .7 : 1.4, dt); if (P.mode !== 'glide' && C.pitch < .27) C.settle = 0; } }      // after the first fall
     C.yaw -= I.look[0]; C.pitch = B.clamp(C.pitch + I.look[1], -1.15, 1.35);
     const wy = C.yaw + Math.atan2(-mx, my), g = L.ground(P.x, P.z, P.y), lev = P.level(), deep = lev - g.y;
     if (P.mode === 'sit') { P.sat += dt; if (want > .3 || hit('jump')) { P.mode = P.heavy ? 'sink' : 'walk'; B.emit('stand'); } }

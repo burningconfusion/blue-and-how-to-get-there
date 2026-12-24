@@ -167,7 +167,7 @@
         float t = uT*.55+e.z*3.; float edge = dep+(a.w-.5)*.9; float foam = smoothstep(.34,.20,abs(edge-(.45+.35*sin(t))))*smoothstep(1.7,.6,dep)+smoothstep(.22,.05,edge); if (uPool.w > 0.) foam *= .35;
         c = mix(c, (uAmb*1.2+uLight*.7)*vec3(.93,.97,1.), clamp(foam,0.,1.)*.92);
         float sp = max(dot(reflect(-uLightDir,n),v),0.); c += uLight*smoothstep(.985,.998,sp)*.7*ab;
-        float al = mix(.62,.97,smoothstep(.0,5.,dep)); al = max(al, fr); al = max(al, clamp(foam,0.,1.)); al = mix(al,1.,smoothstep(90.,320.,d)); if (uUnder > .5) { al = .55; c = mix(c, vec3(.45,.75,1.)*(uAmb+uLight*.5), .5); }
+        float al = mix(.62,.97,smoothstep(.0,5.,dep)); al = max(al, fr); al = max(al, clamp(foam,0.,1.)); al = mix(al,1.,smoothstep(90.,320.,d)); { float me = length(p-uPlayer.xz); if (uUnder < .5 && uPlayer.y < uPool.z) al *= mix(.42,1.,smoothstep(.5,2.1,me)); } if (uUnder > .5) { al = .55; c = mix(c, vec3(.45,.75,1.)*(uAmb+uLight*.5), .5); }
         o0 = vec4(gam(fogged(c, vP)), al); o1 = vec4(oct(vec3(0.,1.,0.)), 2./255., 1.);
       }`,
     /* ---- sky ---- */

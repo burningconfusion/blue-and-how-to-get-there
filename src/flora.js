@@ -446,7 +446,7 @@
 
   /* the shader grows a stem over the first .72 of `grow` and opens flowers over the last half. this finds the value that gives height u (0..1) */
   const stemFor = u => { let a = 0, b = .48; for (let i = 0; i < 12; i++) { const t = (a + b) / 2, k = t - 1; if (1 + 2.2 * k * k * k + 1.2 * k * k < u) a = t; else b = t; } return a * .72; };
-  const growAll = dt => { const now = Date.now(), quick = B.s.gifts.vat; for (let i = growing.length; i--;) { const p = growing[i], s = species[p.id], sec = (now - p.born) / 1000; if (sec < 0) continue;
+  const growAll = dt => { const now = Date.now(), quick = B.s.gifts.vat; for (let i = growing.length; i--;) { const p = growing[i], s = species[p.id], sec = (now - p.born) / 1000; if (sec < 0) continue; { const dx = p.x - B.player.x, dz = p.z - B.player.z; if (dx*dx + dz*dz < 900) B.spark(p.x, p.y + .12 + (p.u || 0) * (HEAD[p.id] || 1) * p.s, p.z, .17 + .05 * sin(B.t * 2.4 + p.v * 9), PALE1, .55 + .35 * sin(B.t * 2.4 + p.v * 9)); }
       if (p.open < 0) { const a = clamp(sec / (quick ? (p.tree ? 3 : 1.5) : s.grow)), u = quick ? S(0, 1, a) : .13 * S(0, 1.3, sec) + .87 * (a * .45 + .55 * a * a * (3 - 2 * a)); p.u = B.damp(p.u, u, quick ? 9 : 3, dt); p.g = stemFor(p.u * .997); p.b.set(p.i, { grow: max(.005, p.g) }); if (a >= 1 && p.u > .97) p.open = 0; }
       else { const was = p.open; p.open += dt / (p.tree ? 4 : 2.3); p.b.set(p.i, { grow: lerp(p.g, 1, min(1, p.open)) }); if (was < .36 && p.open >= .36) { shed(p); B.emit('bloomed', p.id, p.x, p.z); } if (p.open >= 1) { growing.splice(i, 1); finish(p); } } } };
   /* the breath a plant lets out as it opens */
