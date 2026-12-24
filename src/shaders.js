@@ -97,7 +97,7 @@
         if (uMode == 4) {                                                                          // made of distance: a hole the shape of itself, with the horizon in it
           vec3 d = normalize(vP-uEye); d.y = d.y*.8+.12; c = skyCol(d);
           vec2 az = normalize(d.xz+1e-5); for (int i=0;i<3;i++){ float f=float(i); float r = .10-.035*f+.05*fbm(az*(3.+f*2.)+30.+f*9.); if (d.y < r) c = mix(uMid, uZen, .25+.25*f); }
-          float rim = pow(1.-max(dot(n,v),0.), 2.5); c += rim*uHor*.35;
+          float rim = pow(1.-max(dot(n,v),0.), 2.5); float dim = 1.-smoothstep(.05,.45,dot(uHor,vec3(.3,.5,.2))); c = c*(1.+.35*dim) + uHor*(rim*(.35+1.2*dim)+.34*dim);      // after dark there is still a little evening in it
           o0 = vec4(gam(c),1.); o1 = vec4(oct(n), uId>0.?uId:.5, 1.); return;
         }
         if (uMode == 1) {                                                                          // structural colour: only blue from the right place

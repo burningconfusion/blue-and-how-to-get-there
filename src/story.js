@@ -1,6 +1,6 @@
 /* Conversations, errands, the beginning and the end. */
 (() => {
-  const S = B.story = { talking: null }, P = B.player, F = () => B.s.flags, wait = s => new Promise(r => { const t = B.t + s; waits.push([t, r]); }), waits = [];
+  let onMap = null; const S = B.story = { talking: null }, P = B.player, F = () => B.s.flags, wait = s => new Promise(r => { const t = B.t + s; waits.push([t, r]); }), waits = [];
   const GODS = ['nothing', 'overseas', 'vat', 'slant', 'metres', 'mistook', 'hour'];
   const word = () => { const w = B.s.word || 'that'; return /^\p{Lu}\P{Lu}*$/u.test(w) ? w[0].toLowerCase() + w.slice(1) : w; }, cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   S.fill = t => (t || '').replace(/\{word\}/g, word()).replace(/\{Word\}/g, cap(word()));
@@ -251,10 +251,15 @@
   };
 
   /* ---------- the end ---------- */
+  function outlook() {                                                          // which way anybody sitting here would end up facing: far off, and preferably water
+    let best = 1e9, yaw = P.yaw; const L = B.land;
+    for (let i = 0; i < 32; i++) { const a = i/32 * Math.PI*2, s = Math.sin(a), c = Math.cos(a); let up = -.05, sea = 0; for (const r of [2.5, 5, 9, 16, 30, 60, 120, 240]) { const x = P.x + s*r, z = P.z + c*r, h = Math.max(L.h(x, z), L.water(x, z)); up = Math.max(up, (h - P.y - .9) / r); if (r < 20 && L.solid(x, P.y + 1, z)) up = Math.max(up, .6); if (r > 40 && L.h(x, z) < 0) sea += .07; }
+      if (L.solid(P.x - s*4.2, P.y + 1.4, P.z - c*4.2) || L.h(P.x - s*4.2, P.z - c*4.2) > P.y + 1) up += .5; const cost = up * 3 - sea + Math.abs(B.turn(P.yaw, a)) * .06; if (cost < best) { best = cost; yaw = a; } } return yaw;
+  }
   async function ending() {
     const f = F(), blue = B.gods && B.gods.blue; if (S.ending || !blue) return; S.ending = true; S.goal = undefined; B.sky.speed = 1; P.busy++; ui('hud', false); ui('bars', true); const music = B.audio && B.audio.music; if (music) music.mood('blue');
     const L = async t => { blue.talking = 1; await ui('line', 'blue', S.fill(t)); blue.talking = 0; }, shot = k => { const h = blue.shot(k), low = innerWidth < innerHeight; h.at = h.at.slice(); h.at[1] -= k === 'behind' ? .55 : 0; if (k !== 'behind') for (const i of [0, 1, 2]) h.eye[i] = h.at[i] + (h.eye[i] - h.at[i]) * 1.18; if (low) { for (const i of [0, 1, 2]) h.eye[i] = h.at[i] + (h.eye[i] - h.at[i]) * 1.35; h.eye[1] = Math.max(h.eye[1], B.land.h(h.eye[0], h.eye[2]) + .5); } B.cam.hold = h; };
-    B.cam.hold = { eye: B.cam.eye.slice(), at: B.cam.at.slice(), fov: .8 }; await wait(1.5); shot('behind'); await blue.arrive(); await wait(1.2);
+    B.cam.hold = { eye: B.cam.eye.slice(), at: B.cam.at.slice(), fov: .8 }; const face = outlook(), t0 = B.t; while (Math.abs(B.turn(P.yaw, face)) > .02 && B.t - t0 < 4) { P.yaw = B.dampAngle(P.yaw, face, 1.8, 1/60); await wait(.016); } await wait(1); shot('behind'); await blue.arrive(); await wait(1.2);
     await L('Is this anyone’s?'); await ui('choose', ['No.', 'It’s yours, if you like.']); await wait(.8);
     await L('I’ve been past here. I’ve been past everywhere. I’ve never stopped.'); shot('side'); await L('You’re easy to find. Everything I look at gets further off. And there you were, not doing it.'); await L('They’ll have told you about me, I expect.');
     const a = await ui('choose', ['They said you were nothing.', 'They said you were a mistake.', 'They all said something different.']); await L(a === 0 ? 'That’s Nothing-There. Lovely manners. Yes, that’s true.' : a === 1 ? 'That’ll be Mistook. Yes. That’s true.' : 'Yes. That’s all true.');
@@ -344,6 +349,7 @@
     S.stillFor = P.mode === 'walk' && P.pace < .3 && !P.busy ? (S.stillFor || 0) + dt : 0; if (B.s.gifts.slant && S.stillFor > 1.3 && B.things) { if (!S.glint || S.stillFor - dt <= 1.3) { let b = null, bd = 150; const look = (o, got) => { for (const k in o) if (!got[k]) { const p = o[k], d = Math.hypot(p[0]-P.x, p[1]-P.y, p[2]-P.z); if (d < bd && d > 1.5) { bd = d; b = p; } } }; look(B.things.places || {}, B.s.things); if (!b) look(B.things.strayPlaces || {}, B.s.strays); S.glint = b; S.glintD = bd; } if (S.glint) for (let i = 0; i < 9; i++) { const t = ((B.t * .22 + i / 9) % 1), d = Math.min(S.glintD, 16) / S.glintD, k = t * d, p = S.glint; B.spark(P.x + (p[0]-P.x)*k, P.y + 1 + (p[1]-P.y-1)*k + Math.sin(t*9+i)*.15, P.z + (p[2]-P.z)*k, .22, '#cfe6ff', Math.sin(t*Math.PI)*.8); } } else S.glint = null;
     /* what Smalt has left of herself, and what the lake has decided */
     if (B.actors) B.actors.smaltGrey = B.damp(B.actors.smaltGrey === undefined ? .2 : B.actors.smaltGrey, Math.min(.72, .18 + met() * .07 + Math.min(.12, B.s.day * .01)), .5, dt);
+    if (onMap !== !!f.ended) { onMap = !!f.ended; document.documentElement.style.setProperty('--lake', onMap ? '#0c4bff' : '#c3ccd6'); }      // the map waits to be told as well
     if (B.land.lake) { const to = B.lin(f.ended ? '#0c4bff' : all() ? '#5f8fd0' : '#8fa3b8'), l = B.land.lake.deep; for (let i = 0; i < 3; i++) l[i] = B.damp(l[i], to[i], .3, dt); }
     /* sit down, when there is nowhere left to go */
     if (all() && !f.ended && !S.ending && P.mode === 'sit' && P.sat > 8 && !P.busy && !(P.on && P.on.moving) && B.land.water(P.x, P.z) < P.y) ending();
