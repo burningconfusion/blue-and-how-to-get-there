@@ -26,6 +26,7 @@
 
   G.init = canvas => {
     gl = G.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); if (!gl) return false; G.canvas = canvas;
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (B.ready && !B.dev) B.keep(); setTimeout(() => { const again = () => location.reload(); if (B.ui && B.ui.toast) B.ui.toast('The picture has gone. Touch anything to have it back.'); addEventListener('pointerdown', again, true); addEventListener('keydown', again, true); }, 2500); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
     const S = B.glsl; P = { obj: prog(S.objV(false), S.objF), inst: prog(S.objV(true), S.objF), land: prog(S.landV, S.landF), grass: prog(S.grassV, S.grassF), water: prog(S.waterV, S.waterF), sky: prog(S.fullV, S.skyF), spark: prog(S.sparkV, S.sparkF), post: prog(S.fullV, S.postF) };
     const r = B.rng(3), n = new Uint8Array(256 * 256 * 4); for (let i = 0; i < n.length; i++) n[i] = r() * 256; noiseTex = tex(3, gl.RGBA8, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, n, gl.LINEAR, gl.REPEAT);
     /* shadow */

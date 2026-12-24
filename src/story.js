@@ -20,7 +20,7 @@
     return { eye: best.eye, at: [mx, my + tall * (tallscreen ? .55 : .74), mz], fov: tallscreen ? .92 : .74 };
   }
   async function talk(id, fn, o = {}) {
-    if (S.talking) return; S.talking = id; P.busy++; ui('prompt', null); const a = body(id), g = god(id); let shot = null;
+    if (S.talking) return; S.talking = id; P.busy++; B.before = JSON.stringify(B.s); ui('prompt', null); const a = body(id), g = god(id); let shot = null;
     if (a) { const y = Math.atan2(a.x - P.x, a.z - P.z); P.yaw = y; a.look = [P.x, P.y + 1.3, P.z]; if (a.stop) a.stop(); a.held = true; shot = framing(a, o.tall || (id === 'tuesday' ? .45 : id === 'satin' ? .7 : 1.15)); } else if (g && g.shot && o.shot !== false) shot = g.shot();
     if (shot) B.cam.hold = shot; B.emit('talk', id); const who = a || g;
     const c = {
@@ -28,7 +28,7 @@
       tell: t => ui('line', null, S.fill(t)), pick: (...l) => ui('choose', l.map(S.fill)), ask: (t, q) => ui('ask', t, q),
       give: (s, n) => { give(s, n); B.emit('given', s, n); ui('toast', `${n} × ${B.words.plants[s].name.toLowerCase()}`); }, wait,
     };
-    try { await fn(c); } finally { if (who) { who.talking = 0; who.held = false; if (a) a.look = null; } B.cam.hold = null; B.s.met[id] = (B.s.met[id] || 0) + 1; S.talking = null; S.quietUntil = B.t + .4; P.busy = Math.max(0, P.busy - 1); B.emit('hush', id); B.keep(); }
+    try { await fn(c); } finally { if (who) { who.talking = 0; who.held = false; if (a) a.look = null; } B.cam.hold = null; B.s.met[id] = (B.s.met[id] || 0) + 1; S.talking = null; B.before = null; S.quietUntil = B.t + .4; P.busy = Math.max(0, P.busy - 1); B.emit('hush', id); B.keep(); }
   }
   let turn2 = 0; const nth2 = l => l[turn2++ % l.length];
   const murmur = (w, t, s) => ui('murmur', w, S.fill(t), s);
@@ -76,12 +76,13 @@
       }
       if (B.s.word && !f.bWord) { f.bWord = 1; await say('{Word}. So that’s what you are.'); await say('And here’s me thinking the seed was off. All those flowers of yours, with that dot in the middle.'); await say('It’s not quite the same, though, is it, in the flowers? It’s more of a…'); await tell('She holds a petal up beside your sleeve, and looks from one to the other for some time.'); await say('Oh, don’t tell me there are two of them.'); return; }
       if (f.poppy && !f.poppySeen) {
-        const up = B.s.plants.some(p => p[0] === 'poppy'), grown = B.at && near('poppy', B.at.peak.x, B.at.peak.z, 420) + near('poppy', B.at.ice.x, B.at.ice.z, 260);
+        const up = B.s.plants.some(p => p[0] === 'poppy'), grown = B.at && near('poppy', B.at.peak.x, B.at.peak.z, 420) + near('poppy', B.at.ice.x, B.at.ice.z, 260) + B.s.plants.filter(p => p[0] === 'poppy' && p[5] > 90 && near('poppy', p[1], p[2], 1)).length;
         if (up && grown) {
           f.poppySeen = 1; await tell('She has the telescope on the mountain already. She does not look round.'); await say('There you are. Look at that.'); await say('Look at that.'); const a = await pick('Do you want me to take you up there?', '(Say nothing.)');
           await say(a === 0 ? 'No, no. I’ve had flowers I was a good deal closer to and liked less.' : 'I’d always pictured it bigger. I’m glad it isn’t.'); await say('Forty years I’ve been trying to get that to live down here with me. It never once crossed my mind that I could just know where it was.');
           await say('Here. The good drawer. Don’t plant that last one anywhere you’re fond of the view.'); give('gentian', 5); give('delphinium', 5); give('jacaranda', 2); give('bluegum', 2); return;
         }
+        if (!up && !B.s.seeds.poppy) { await say('Would you believe it. There were three more, down the back of the drawer.'); give('poppy', 3); }
         await say(up ? 'It’s in, then? Good. Don’t tell me where. I’ll find it.' : 'Up high, mind. Where it’s all wind. Put them where I can see them from the bench and I’ll not ask you for another thing.'); return;
       }
       if (!f.poppy && planted >= 5) {
@@ -302,11 +303,11 @@
 
   /* ---------- beginning ---------- */
   S.begin = async () => {
-    const s = B.s; let fresh = !s.met.watchet; const jumped = sessionStorage.getItem('blue-new'); sessionStorage.removeItem('blue-new'); P.busy++; S.titling = !jumped; ui('hud', false); B.audio && B.audio.music && B.audio.music.mood('title');
-    if (!jumped) { const r = await ui('title'); if (r === 'new' && s.last) { B.forget(); B.noSave = true; sessionStorage.setItem('blue-new', '1'); location.reload(); return; } if (r === 'new') fresh = true; }
+    const s = B.s; let fresh = !s.met.watchet; const hour = s.hour; let jumped = null; try { jumped = sessionStorage.getItem('blue-new'); sessionStorage.removeItem('blue-new'); } catch (e) {} P.busy++; S.titling = !jumped; ui('hud', false); B.audio && B.audio.music && B.audio.music.mood('title');
+    if (!jumped) { const r = await ui('title'); if (r === 'new' && s.last) { B.forget(); B.noSave = true; try { sessionStorage.setItem('blue-new', '1'); } catch (e) {} location.reload(); return; } if (r === 'new') fresh = true; }
     await ui('fade', 1, .9, '#e8f0f5'); S.titling = false; B.view = null; P.busy = Math.max(0, P.busy - 1); ui('hud', true); B.audio && B.audio.music && B.audio.music.mood('calm');
     if (fresh || !s.at) { B.sky.hour = 8.2; P.x = 70; P.z = 790; P.y = 400; P.vx = 0; P.vy = -4; P.vz = -4; P.yaw = Math.PI; B.cam.yaw = Math.PI; B.cam.pitch = .9; P.mode = 'air'; P.top = 400; B.cam.snap = true; ui('fade', 0, 2.5, '#e8f0f5'); B.cam.settle = 1; await wait(1.6); const T = B.touch ? 'Touch' : ''; for (let i = 0; i < 40 && P.mode === 'air' && P.y > 6; i++) { if (i % 5 === 0) ui('toast', B.words.notes['open' + T]); await wait(1); } await wait(3); if (P.mode === 'glide') ui('toast', B.words.notes.dive); S.tips = ['walk', 'flap', 'run', 'sit']; if (B.touch) S.tips = ['touch']; if (B.fauna && B.fauna.whale && B.fauna.whale.cue) B.fauna.whale.cue(40); }
-    else { ui('fade', 0, 1.6, '#e8f0f5'); if (s.plants.length && Date.now() - s.last > 6e5) { await wait(2); ui('toast', B.words.notes.gone); } }
+    else { B.sky.hold = null; B.sky.hour = hour; B.cam.snap = true; ui('fade', 0, 1.6, '#e8f0f5'); if (s.plants.length && Date.now() - s.last > 6e5) { await wait(2); ui('toast', B.words.notes.gone); } }
   };
 
   const level = b => (P.mode === 'walk' || P.mode === 'sit') && Math.abs(P.y - b.y) < 1.6;
@@ -343,7 +344,7 @@
     if (S.tips && S.tips.length && B.s.met.watchet && !P.busy && P.mode === 'walk' && B.t > tip) { tip = B.t + 26; ui('toast', B.words.notes[S.tips.shift()]); }
     /* a stone, being carried */
     if (f.carry === 'carrying') { const q = A.quarry, j = A.jetty, tot = Math.hypot(q.x - j.x, q.z - j.z), left = Math.hypot(P.x - j.x, P.z - j.z), k = Math.min(CARRY.length, Math.floor((1 - left / tot) * (CARRY.length + 1.2))); if (k > (f.carrySaid || 0) && !P.busy) { murmur('overseas', CARRY[f.carrySaid || 0], 5); f.carrySaid = (f.carrySaid || 0) + 1; }
-      if (left < 26 && !P.busy && (P.mode === 'walk' || P.mode === 'swim')) { f.carry = 'done'; talk('overseas', async ({ say, pick, tell }) => { await say('Is that it?'); await pick('That’s it.'); await tell('It says nothing for some time. A wave comes in, and goes out again.'); await say('It is bluer than I am.'); await pick('It’s only water.'); await say('Is it expensive?'); await pick('No. It’s just lying there.'); await say('Just lying there.'); await say('For anybody.'); await tell('You feel it get lighter. Not much.'); await say('I had bright places in me, once. Flecks. When Blue came to me there was another one with it, and it went through and left those behind, and then they went out. I put the price up, to make up for it.'); await say('Put me down. Near it. No, nearer than that. There.'); await say('You had better have the weight. I shan’t be needing it. I am going to lie here for nothing.'); B.gods.carry(false); await gift('overseas'); }, { shot: false }); } }
+      if (left < 26 && !P.busy && (P.mode === 'walk' || P.mode === 'swim')) talk('overseas', async ({ say, pick, tell }) => { f.carry = 'done'; await say('Is that it?'); await pick('That’s it.'); await tell('It says nothing for some time. A wave comes in, and goes out again.'); await say('It is bluer than I am.'); await pick('It’s only water.'); await say('Is it expensive?'); await pick('No. It’s just lying there.'); await say('Just lying there.'); await say('For anybody.'); await tell('You feel it get lighter. Not much.'); await say('I had bright places in me, once. Flecks. When Blue came to me there was another one with it, and it went through and left those behind, and then they went out. I put the price up, to make up for it.'); await say('Put me down. Near it. No, nearer than that. There.'); await say('You had better have the weight. I shan’t be needing it. I am going to lie here for nothing.'); B.gods.carry(false); await gift('overseas'); }, { shot: false }); }
     { const m = god('mistook'); if (m && !B.s.gods.mistook && !m.ready() && m.near() && P.mode === 'walk' && P.y < A.slip.y + 30 && !P.busy) { wrong += dt; if (wrong > 1.6 && B.t > (S.wrongAt || 0)) { S.wrongAt = B.t + 30; murmur('mistook', nth2(['No, no, no. You came in the RIGHT way. Go back up and FALL.', 'I’m not looking. I’m not looking until you’ve fallen in properly.', 'All the way from the top! Coat shut! Whoops, and in you go!']), 7); } } else wrong = 0; }
     /* a walk at dusk */
     const h = god('hour'); if (h && !B.s.gods.hour && h.near() && B.sky.isBlueHour() && !P.busy && B.t > hourSaid) { const i = S.hourLine || 0; if (i < HOUR.length) { murmur('hour', HOUR[i], 6); S.hourLine = i + 1; hourSaid = B.t + 13; } } if (!B.sky.isBlueHour()) S.hourLine = 0;

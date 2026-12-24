@@ -75,8 +75,8 @@ const B = window.B = { t: 0, dt: 0, frame: 0, touch: matchMedia('(pointer: coars
   const KEY = 'blue-and-how-to-get-there';
   B.fresh = () => ({ v: 1, met: {}, gods: {}, gifts: {}, seeds: {}, plants: [], things: {}, stories: {}, strays: {}, flags: {}, word: '', hour: 6.4, day: 1, at: null, last: 0, look: 1, invert: false, quiet: false });
   B.s = B.fresh();
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) B.s = Object.assign(B.fresh(), o); } catch (e) {}
-  B.keep = () => { if (B.noSave) return; try { B.s.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(B.s)); } catch (e) {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) { const f = B.s, kind = v => Array.isArray(v) ? 'list' : v === null ? 'none' : typeof v; for (const k in o) if (k === 'at') { if (Array.isArray(o.at) && o.at.length > 2 && o.at.every(Number.isFinite)) f.at = o.at; } else if (k in f ? kind(o[k]) === kind(f[k]) : ['boolean', 'number', 'string'].includes(typeof o[k])) f[k] = o[k]; f.plants = f.plants.filter(p => Array.isArray(p) && typeof p[0] === 'string' && p.slice(1, 4).every(Number.isFinite)); } } catch (e) {}
+  B.keep = () => { if (B.noSave || (B.story && B.story.titling)) return; try { B.s.last = Date.now(); localStorage.setItem(KEY, B.before || JSON.stringify(B.s)); } catch (e) {} };      // B.before: how things stood before this conversation, so that nobody walks out half way through one and loses what they were about to be given
   B.forget = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
 
   /* input. keys by KeyboardEvent.code; actions answer to several keys. */
@@ -97,7 +97,7 @@ const B = window.B = { t: 0, dt: 0, frame: 0, touch: matchMedia('(pointer: coars
   addEventListener('blur', () => { I.down = {}; });
   /* where the visitor wants to go: x right, y forward, length up to 1 */
   I.move = () => {
-    const d = I.down; let x = (d.KeyD || d.ArrowRight ? 1 : 0) - (d.KeyA || d.ArrowLeft ? 1 : 0) + I.stick[0], y = (d.KeyW || d.ArrowUp ? 1 : 0) - (d.KeyS || d.ArrowDown ? 1 : 0) + I.stick[1];
+    const d = I.down; let x = (d.KeyD ? 1 : 0) - (d.KeyA ? 1 : 0) + I.stick[0], y = (d.KeyW || d.ArrowUp ? 1 : 0) - (d.KeyS || d.ArrowDown ? 1 : 0) + I.stick[1];
     const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y];
   };
   I.end = () => { I.hit = {}; I.look[0] = I.look[1] = 0; I.wheel = 0; };

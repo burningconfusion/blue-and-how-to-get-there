@@ -120,7 +120,7 @@ B.words = {
 
   /* said by nobody in particular, once each */
   notes: {
-    open: 'Hold Space to open your coat', openTouch: 'Hold the jump button to open your coat', walk: 'W A S D to walk. Move the mouse to look about.', run: 'Hold Shift to run.', flap: 'In the air, press Space again to flap.', swim: 'W A S D to swim. The jetty is ahead of you.', swimTouch: 'Left thumb swims. The jetty is ahead of you.', dive: 'Look down to go faster. Look up to climb.', plant: 'Press F to plant something.', sit: 'Press C to sit down.', book: 'Press Tab to read the guidebook.', touch: 'Left thumb walks. Right thumb looks.',
+    open: 'Hold Space to open your coat', openTouch: 'Hold Fly to open your coat', walk: 'W A S D to walk. Move the mouse to look about.', run: 'Hold Shift to run.', flap: 'In the air, press Space again to flap.', swim: 'W A S D to swim. The jetty is ahead of you.', swimTouch: 'Left thumb swims. The jetty is ahead of you.', dive: 'Look down to go faster. Look up to climb.', plant: 'Press F to plant something.', sit: 'Press C to sit down.', book: 'Press Tab to read the guidebook.', touch: 'Left thumb walks. Right thumb looks.',
     edge: 'It moved.', breath: 'Out of flaps. Land for a moment.', stray: 'A stray. It has gone up your sleeve.', strayMore: 'Another flap.', gone: 'Things have grown while you were away.', carry: 'It is heavier than you are. No flying.', carryLost: '',
   },
 };

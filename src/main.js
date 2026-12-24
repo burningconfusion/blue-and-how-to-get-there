@@ -22,15 +22,17 @@
     if (q.has('view')) { const a = num('view'); B.view = { eye: a.slice(0, 3), at: a.slice(3, 6) }; }
     if (q.has('gifts')) for (const g of ['nothing', 'overseas', 'vat', 'slant', 'metres', 'mistook', 'hour']) B.s.gifts[g] = 1;
     B.ready = true; if (bar) bar.remove(); addEventListener('resize', () => B.gl.size());
-    if (!B.dev && B.story && B.story.begin) B.story.begin();
+    B.gl.size(); if (!B.dev && B.story && B.story.begin) B.story.begin();
     requestAnimationFrame(tick);
   };
-  const feet = new Float32Array(24); let was = 0, slow = 0, count = 0; B.fps = 60;
+  const feet = new Float32Array(24); let was = 0, slow = 0, count = 0, tried = 0, settled = false; B.fps = 60;
   function tick(ms) {
     requestAnimationFrame(tick); let dt = Math.min(.05, (ms - was) / 1000 || 0); const raw = (ms - was); was = ms; if (raw > 0 && raw < 500) B.fps += (1000 / raw - B.fps) * .05; if (B.paused) dt = 0;
     B.dt = dt; B.t += dt; B.frame++; B.step(dt);
     /* if the machine is struggling, print smaller */
-    if (++count > 90 && !B.dev && !document.hidden) { if (B.fps < 42) { if (++slow > 60) { slow = 0; if (B.gl.quality > .5) { B.gl.quality = Math.max(.5, B.gl.quality - .15); B.gl.size(); } else if (B.gl.grass > .5) B.gl.grass -= .2; } } else slow = 0; }
+    if (++count > 90 && !B.dev && !document.hidden) { if (B.fps < (settled ? 26 : 42)) { if (++slow > 80) { slow = 0;
+      if (tried && B.fps < tried + 3) { settled = true; tried = 0; B.gl.quality = 1; B.gl.grass = 1; B.gl.size(); }      // it made no difference: this is simply how fast the screen goes, so have the good picture back
+      else { tried = B.fps; if (B.gl.quality > .5) { B.gl.quality = Math.max(.5, B.gl.quality - .25); B.gl.size(); } else if (B.gl.grass > .5) B.gl.grass -= .2; } } } else slow = 0; }
   }
   let keep = 0, mow = 0, mowAt = [0, 0];                                      // the long grass lies down round a conversation
   B.step = dt => {
@@ -40,5 +42,6 @@
     B.gl.render(B.view ? { eye: B.view.eye, at: B.view.at, up: [0, 1, 0], fov: B.view.fov || .98, focus: B.view.at } : B.cam); B.input.end();
     keep += dt; if (keep > 8 && B.ready && !B.dev) { keep = 0; if ((P.mode === 'walk' || P.mode === 'sit') && !P.busy) B.s.at = [P.x, P.z, P.y, P.yaw]; B.keep(); }
   };
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { const c = document.getElementById('world'); if (c) c.style.touchAction = visualViewport.scale > 1.02 ? 'auto' : ''; });      // so that anybody who has zoomed in can zoom out
   addEventListener('pagehide', () => { if (B.ready && !B.dev) B.keep(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && B.ready && !B.dev) B.keep(); });
 })();
