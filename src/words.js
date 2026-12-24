@@ -5,7 +5,7 @@ B.words = {
 
   names: {
     near: 'Near', watchet: 'Watchet', bice: 'Bice', plunket: 'Plunket', perse: 'Perse', zaffre: 'Zaffre', smalt: 'Smalt', bent: 'Bent', satin: 'Satin', tuesday: 'Tuesday',
-    nothing: 'Nothing-There', overseas: 'Overseas', vat: 'Vat', slant: 'Slant', metres: 'Metres', mistook: 'Mistook', hour: 'The Hour', once: 'Once', blue: 'Blue', folk: 'A neighbour',
+    nothing: 'Nothing-There', overseas: 'Overseas', vat: 'Vat', slant: 'Slant', metres: 'Metres', mistook: 'Mistook', hour: 'The Hour', once: 'Once', blue: 'Blue', folk: 'Neighbour',
   },
 
   places: {
