@@ -105,7 +105,7 @@
   /* ---- the title ---- */
   U.title = () => queue(() => new Promise(done => {
     hush(); U.hud(false); const old = B.s.last > 0, foot = h('div', 'foot'), box = h('div', { class: 'title', role: 'dialog', 'aria-label': 'Blue, and How to Get There' }, cover(foot)); root.append(box);
-    const end = v => { if (now !== m) return; box.classList.add('off'); setTimeout(() => box.remove(), B.calm ? 0 : 700); shut(m); wasLocked = !U.isTouch; done(v); };
+    const end = v => { if (now !== m) return; box.classList.add('off'); setTimeout(() => box.remove(), B.calm ? 0 : 700); wasLocked = !U.isTouch; shut(m); done(v); };
     const first = () => { foot.replaceChildren(...(old ? [btn('word', 'Go on', () => end('go')), btn('word', 'Begin again', sure)] : [btn('word', 'Begin', () => end('new'))])); foot.querySelector('button').focus({ preventScroll: true }); };
     const sure = () => { foot.replaceChildren(h('p', '', 'This rubs out the old one, gardens too.'), btn('word', 'Keep it', first), btn('word', 'Rub it out', () => end('new'))); foot.querySelector('button').focus({ preventScroll: true }); say('This rubs out the old one, gardens too.'); };
     const m = open({ kind: 'title', free: true, key: e => { if (['Tab', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.code)) ring({ shiftKey: e.shiftKey || e.code === 'ArrowUp' || e.code === 'ArrowLeft', preventDefault: () => e.preventDefault() }, foot); else if (e.code === 'Escape') first(); else press(e); } }); first();
