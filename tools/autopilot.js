@@ -1,0 +1,4 @@
+/* Presses the keys a player would press to get through whatever is open. window.PICK can choose answers; window.HEARD keeps what was said. */
+(() => { window.HEARD = []; const key = c => { for (const t of ['keydown', 'keyup']) (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(t, { code: c, key: c === 'KeyE' ? 'e' : c, bubbles: true, cancelable: true })); };
+  const line = B.ui.line; B.ui.line = (w, t) => { HEARD.push((w || '·') + ': ' + t); return line(w, t); }; let last = 0;
+  window.PILOT = setInterval(() => { const o = B.ui.isOpen; if (!o || o === 'title' || o === 'book') return; if (o === 'ask') { const i = document.querySelector('input[type=text],input:not([type])'); if (i) { i.focus(); i.value = window.WORD || 'orange'; i.dispatchEvent(new Event('input', { bubbles: true })); key('Enter'); } return; } key(o === 'choose' ? 'Enter' : 'KeyE'); }, window.PACE || 350); return 'on'; })()

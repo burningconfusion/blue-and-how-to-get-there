@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue, and How to Get There</title><link rel="stylesheet" href="src/style.css"></head><body>
+<canvas id="world"></canvas><div id="boot"></div>
+<p id="nogl" hidden>This world is drawn by your graphics chip, and this browser won’t let it. Any recent Chrome, Safari, Firefox or Edge should do it, on a computer or a phone. The sky will do in the meantime.</p>
+<!--SCRIPTS-->
+<script>
+/* ?only=flora,places loads just those modules (plus the engine), so one broken file cannot stop another from being tested */
+(() => { const only = new URLSearchParams(location.search).get('only'), core = ['core','geo','shaders','gl','land','sky','player'], mods = ['words','flora','places','wilds','things','actors','fauna','gods','story','ui','audio'];
+  for (const m of [...core, ...mods.filter(m => !only || only.split(',').includes(m)), 'main']) document.write('<script src="src/' + m + '.js"><\/script>'); })();
+</script>
+<!--/SCRIPTS-->
+<script>B.boot()</script></body></html>
