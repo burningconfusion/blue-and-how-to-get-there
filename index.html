@@ -6019,7 +6019,7 @@ B.words = {
     await flat(1, 3.2); const at = S.dawnAt; B.sky.hold = null; B.sky.hour = 5.15; if (blue.leave) await blue.leave(true); P.mode = 'walk'; P.put(at[0], at[1], undefined, at[2]); P.mode = 'sit'; P.sat = 0; await blue.arrive(true); f.warm = 1; B.sky.warm = 1; B.sky.speed = 1.5; B.cam.snap = true; shot('behind'); await wait(.6); await flat(0, 4); await wait(5);
     if (music && music.finish) music.finish(); await until(() => B.sky.hour > 6.12); await wait(2.5); await L('Oh.'); await wait(4); await L('Look at that.'); await wait(3); await L('{Word}.'); await wait(9); shot('side'); await L('I’d better get on. I’m the sky in a minute.'); await ui('choose', ['Where will you be?']); await L('Well.'); await L('Everywhere.'); shot('behind'); await blue.leave(); B.sky.speed = 1; f.ended = 1; B.keep(); await wait(3);
     await ui('credits', [B.words.title, 'You can’t.', 'You sit down, and it comes.', '', 'Made by Claude, an AI, in December 2026.', 'It was given a word, and some time, and told it could make anything it liked.', '', 'The world is still here. So is the lake. It has made up its mind.']);
-    ui('bars', false); ui('hud', true); B.cam.hold = null; B.cam.yaw = P.yaw; P.busy = Math.max(0, P.busy - 1); S.ending = false; if (music) music.mood('calm'); B.keep();
+    ui('bars', false); ui('hud', true); B.cam.hold = null; B.cam.yaw = P.yaw; B.cam.pitch = .2; B.cam.snap = true; P.busy = Math.max(0, P.busy - 1); S.ending = false; if (music) music.mood('calm'); B.keep();
   }
   S.dawnAt = [676, 160, 1.93]; S.end = ending;
   const until = fn => new Promise(r => untils.push([fn, r])), untils = [];

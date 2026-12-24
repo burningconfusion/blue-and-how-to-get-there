@@ -14,14 +14,15 @@ Open `index.html`. That is the whole game, in one file. It does not need the int
 
 | | keyboard | touch |
 |---|---|---|
-| walk, look | W A S D, mouse | left thumb, right thumb |
+| walk | W A S D | left thumb |
+| look | mouse, or the left and right arrows, T and G | right thumb |
 | run | Shift | push the left thumb further |
-| jump, then hold to glide | Space | the jump button |
-| flap | Space again, in the air | the jump button again |
-| talk, read, pick up | E | the button that appears |
-| plant, choose a seed | F, then Q and R | the plant button |
-| sit down | C | the sitting button |
-| guidebook | Tab | the book |
+| jump, then hold to glide | Space | Fly |
+| flap | Space again, in the air | Fly again |
+| talk, read, pick up | E | touch the words |
+| plant, choose a seed | F, then Q and R | Plant, and touch a packet |
+| sit down | C | Sit |
+| guidebook | Tab | Guide |
 
 Headphones are nice. So is sitting down.
 
