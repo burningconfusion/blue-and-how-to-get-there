@@ -240,7 +240,7 @@ body.nogl{background:#eef4f8;overflow:auto}body.nogl #world{display:none}body.no
 
 @media (min-width:700px) and (orientation:portrait) and (max-width:1000px){.page,.spread{padding-left:max(2rem,(100vw - 38rem)/2)!important;padding-right:max(2rem,(100vw - 38rem)/2)!important}.p-map .spread{padding:0!important}}
 @media (max-width:640px){.plate{top:calc(13vh + 3.4rem + var(--st))}}
-@media (max-height:520px){.touch .open.packs{--room:calc(100vw - 15rem)}}
+@media (max-height:520px){.touch .open.packs{--room:calc(100vw - 2.2rem)}.picking .pad{display:none}}
 #ui.calm *{animation:none!important;transition-duration:.01s!important}
 @media (prefers-reduced-motion:reduce){#ui *,#boot *{animation:none!important;transition-duration:.01s!important}.cover .fall{transform:none;opacity:var(--p)}}
 @media (forced-colors:active){#ui .slip,#ui .leaf,.sheets,#ui .hint{border:2px solid}}
