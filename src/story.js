@@ -1,6 +1,6 @@
 /* Conversations, errands, the beginning and the end. */
 (() => {
-  let onMap = null; const S = B.story = { talking: null }, P = B.player, F = () => B.s.flags, wait = s => new Promise(r => { const t = B.t + s; waits.push([t, r]); }), waits = [];
+  const S = B.story = { talking: null }, P = B.player, F = () => B.s.flags, wait = s => new Promise(r => { const t = B.t + s; waits.push([t, r]); }), waits = [];
   const GODS = ['nothing', 'overseas', 'vat', 'slant', 'metres', 'mistook', 'hour'];
   const word = () => { const w = B.s.word || 'that'; return /^\p{Lu}\P{Lu}*$/u.test(w) ? w[0].toLowerCase() + w.slice(1) : w; }, cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   S.fill = t => (t || '').replace(/\{word\}/g, word()).replace(/\{Word\}/g, cap(word()));
@@ -349,7 +349,6 @@
     S.stillFor = P.mode === 'walk' && P.pace < .3 && !P.busy ? (S.stillFor || 0) + dt : 0; if (B.s.gifts.slant && S.stillFor > 1.3 && B.things) { if (!S.glint || S.stillFor - dt <= 1.3) { let b = null, bd = 150; const look = (o, got) => { for (const k in o) if (!got[k]) { const p = o[k], d = Math.hypot(p[0]-P.x, p[1]-P.y, p[2]-P.z); if (d < bd && d > 1.5) { bd = d; b = p; } } }; look(B.things.places || {}, B.s.things); if (!b) look(B.things.strayPlaces || {}, B.s.strays); S.glint = b; S.glintD = bd; } if (S.glint) for (let i = 0; i < 9; i++) { const t = ((B.t * .22 + i / 9) % 1), d = Math.min(S.glintD, 16) / S.glintD, k = t * d, p = S.glint; B.spark(P.x + (p[0]-P.x)*k, P.y + 1 + (p[1]-P.y-1)*k + Math.sin(t*9+i)*.15, P.z + (p[2]-P.z)*k, .22, '#cfe6ff', Math.sin(t*Math.PI)*.8); } } else S.glint = null;
     /* what Smalt has left of herself, and what the lake has decided */
     if (B.actors) B.actors.smaltGrey = B.damp(B.actors.smaltGrey === undefined ? .2 : B.actors.smaltGrey, Math.min(.72, .18 + met() * .07 + Math.min(.12, B.s.day * .01)), .5, dt);
-    if (onMap !== !!f.ended) { onMap = !!f.ended; document.documentElement.style.setProperty('--lake', onMap ? '#0c4bff' : '#c3ccd6'); }      // the map waits to be told as well
     if (B.land.lake) { const to = B.lin(f.ended ? '#0c4bff' : all() ? '#5f8fd0' : '#8fa3b8'), l = B.land.lake.deep; for (let i = 0; i < 3; i++) l[i] = B.damp(l[i], to[i], .3, dt); }
     /* sit down, when there is nowhere left to go */
     if (all() && !f.ended && !S.ending && P.mode === 'sit' && P.sat > 8 && !P.busy && !(P.on && P.on.moving) && B.land.water(P.x, P.z) < P.y) ending();
