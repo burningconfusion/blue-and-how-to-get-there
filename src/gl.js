@@ -95,7 +95,7 @@
     let P0 = use(P.inst, { uCasting: casting ? 1 : 0 });
     for (const b of batches) { if (!b.on || !b.n || (casting && b.o.shadow === false)) continue; gather(b, eye, planes, casting); mat(P0, b.o, b.o.lines === false ? -1 : 0); for (const v of b.vaos) if (v.n) { gl.bindVertexArray(v.v); gl.drawArraysInstanced(gl.TRIANGLES, 0, v.m.n, v.n); G.stats.tris += v.m.n / 3 * v.n; G.stats.calls++; } }
     P0 = use(P.obj, { uCasting: casting ? 1 : 0 });
-    for (const q of queue) { if (casting && (q.o.shadow === false || q.o.mode === 4)) continue; const m = q.m, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])), r = q.mesh.r * s; if (casting) { if (Math.hypot(m[12]-eye[0], m[13]-eye[1], m[14]-eye[2]) > 95 + r) continue; } else { let out = false; for (let p = 0; p < 5; p++) { const k = planes[p]; if (k[0]*m[12] + k[1]*m[13] + k[2]*m[14] + k[3] < -r) { out = true; break; } } if (out) continue; }
+    for (const q of queue) { if (q.o.mode === 5 || (casting && (q.o.shadow === false || q.o.mode === 4))) continue; const m = q.m, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])), r = q.mesh.r * s; if (casting) { if (Math.hypot(m[12]-eye[0], m[13]-eye[1], m[14]-eye[2]) > 95 + r) continue; } else { let out = false; for (let p = 0; p < 5; p++) { const k = planes[p]; if (k[0]*m[12] + k[1]*m[13] + k[2]*m[14] + k[3] < -r) { out = true; break; } } if (out) continue; }
       set(P0, 'uM', m); mat(P0, q.o, q.id); gl.bindVertexArray(q.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, q.mesh.n); G.stats.tris += q.mesh.n / 3; G.stats.calls++; }
   }
 
@@ -108,7 +108,7 @@
   }
 
   /* still water above the sea: B.gl.pool(x, z, level, radius, deepColour) */
-  G.pool = (x, z, y, r, deep = '#1c4fae') => { const p = { x, z, y, r, deep: B.lin(deep) }; pools.push(p); return p; };
+  G.pool = (x, z, y, r, deep = '#1c4fae') => { const p = { x, z, y, r, deep: B.lin(deep) }; pools.push(p); B.land.pools.push(p); return p; };
 
   /* a point of light, or a drifting bit (alpha < 0: a hard dot). Call every frame. size in metres. */
   B.spark = (x, y, z, size, c, a = 1) => { if (nSpark >= 6000) return; const k = nSpark++ * 8; c = B.rgb(c); sparks[k]=x; sparks[k+1]=y; sparks[k+2]=z; sparks[k+3]=size; sparks[k+4]=c[0]; sparks[k+5]=c[1]; sparks[k+6]=c[2]; sparks[k+7]=a; };
@@ -134,7 +134,8 @@
     /* water over the top, then lights */
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     if (landN) { const p = use(P.water, { uPool: [0, 0, 0, 0], uDeep: ONE }); gl.bindVertexArray(waterVao); gl.drawArrays(gl.TRIANGLES, 0, waterN); for (const o of pools) { if (Math.hypot(o.x - eye[0], o.z - eye[2]) > 1100) continue; set(p, 'uPool', [o.x, o.z, o.y, o.r]); set(p, 'uDeep', o.deep); gl.drawArrays(gl.TRIANGLES, 0, waterN); } }
-    gl.depthMask(false); if (nSpark) { use(P.spark, { uH: H * .5 / Math.tan(cam.fov / 2) * 2 }); gl.bindVertexArray(sparkVao); gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparks, 0, nSpark * 8); gl.drawArrays(gl.POINTS, 0, nSpark); }
+    gl.depthMask(false); for (const q of queue) if (q.o.mode === 5) { const p = use(P.obj, { uCasting: 0 }); set(p, 'uM', q.m); mat(p, q.o, 0); gl.bindVertexArray(q.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, q.mesh.n); G.stats.calls++; G.stats.tris += q.mesh.n / 3; }
+    if (nSpark) { use(P.spark, { uH: H * .5 / Math.tan(cam.fov / 2) * 2 }); gl.bindVertexArray(sparkVao); gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparks, 0, nSpark * 8); gl.drawArrays(gl.POINTS, 0, nSpark); }
     gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.depthMask(true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); for (const [i, t] of [[5, texC], [6, texG], [7, texD]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }
     const s = Math.max(1, scale / 1.35); use(P.post, Object.assign({ uPx: [s / W, s / H] }, G.post)); gl.bindVertexArray(landVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);

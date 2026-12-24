@@ -12,12 +12,12 @@
   /* ---------- how a conversation is staged ---------- */
   const body = id => (B.actors && B.actors.people && B.actors.people[id]) || (B.fauna && B.fauna[id]) || null, god = id => B.gods && B.gods.list && B.gods.list[id];
   function framing(a, tall = 1.15) {                                          // stand to one side of the two of them, wherever there is room
-    const dx = a.x - P.x, dz = a.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), ux = dx/d, uz = dz/d, mx = P.x + dx*.56, mz = P.z + dz*.56, my = (a.y + P.y)/2, wide = innerWidth < innerHeight ? 1.75 : 1; let best = null;
-    for (const side of [1, -1]) for (const [out, back] of [[2.3 + d*.75, .9], [2.1 + d*.6, 1.7], [1.7 + d*.45, 2.2]]) {
-      const o = out * wide, e = [mx - uz*side*o - ux*back, 0, mz + ux*side*o - uz*back], g = B.land.ground(e[0], e[2], my + 2.5).y; e[1] = Math.max(my + tall + .3, g + .75); const q = [e[0], e[2]]; B.land.bump(q, e[1] - .4, .45, .8);
-      let blocked = 0; for (let k = .25; k < .95; k += .14) { const x = e[0] + (mx - e[0])*k, z = e[2] + (mz - e[2])*k, y = e[1] + (my + tall - e[1])*k, w = [x, z]; B.land.bump(w, y - .1, .1, .2); if (w[0] !== x || w[1] !== z || B.land.h(x, z) > y - .1) blocked += 1; }
+    const dx = a.x - P.x, dz = a.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), ux = dx/d, uz = dz/d, mx = P.x + dx*.56, mz = P.z + dz*.56, my = (a.y + P.y)/2, tallscreen = innerWidth < innerHeight; let best = null;
+    for (const side of [1, -1]) for (const [out, back] of tallscreen ? [[1.7, 3.3 + d*.3], [1.3, 3.8 + d*.3], [2.4, 2.8 + d*.3], [1.9, 4.6]] : [[2.3 + d*.75, .9], [2.1 + d*.6, 1.7], [1.7 + d*.45, 2.2], [2.4 + d*.7, -.6], [1.5, 3.2]]) {
+      const o = out, e = [mx - uz*side*o - ux*back, 0, mz + ux*side*o - uz*back], g = B.land.ground(e[0], e[2], my + 2.5).y; e[1] = Math.max(my + tall + .3, g + .75); const q = [e[0], e[2]]; B.land.bump(q, e[1] - .4, .45, .8);
+      let blocked = 0; for (const [tx, tz, ty] of [[P.x, P.z, P.y + 1.45], [a.x, a.z, a.y + tall * 1.2]]) for (let k = .12; k < .9; k += .09) { const x = e[0] + (tx - e[0])*k, z = e[2] + (tz - e[2])*k, y = e[1] + (ty - e[1])*k, w = [x, z]; B.land.bump(w, y - .1, .12, .2); if (w[0] !== x || w[1] !== z || B.land.h(x, z) > y - .1 || B.land.solid(x, y, z)) blocked += 1; }
       const cost = Math.hypot(q[0]-e[0], q[1]-e[2]) * 3 + Math.max(0, g + .75 - my - tall - .3) + blocked * 1.5 + back * .15 + (B.turn(B.cam.yaw, Math.atan2(mx - e[0], mz - e[2])) ** 2) * .1; if (!best || cost < best.cost) best = { cost, eye: e }; }
-    return { eye: best.eye, at: [mx, my + tall * .74, mz], fov: .74 };
+    return { eye: best.eye, at: [mx, my + tall * (tallscreen ? .55 : .74), mz], fov: tallscreen ? .92 : .74 };
   }
   async function talk(id, fn, o = {}) {
     if (S.talking) return; S.talking = id; P.busy++; ui('prompt', null); const a = body(id), g = god(id); let shot = null;

@@ -85,6 +85,7 @@
       in vec3 vP, vN, vC, vL; in float vE, vId; uniform vec3 uTint; uniform float uGlow, uAlpha, uId, uCasting; uniform int uMode;
       void main(){
         float dn = ign(gl_FragCoord.xy + (uMode==3 ? floor(uT*8.)*5.588 : 0.));
+        if (uMode == 5) { vec3 nb = normalize(vN), vb = normalize(uEye-vP); o0 = vec4(gam(uHor*.5+vC*.35+.18), uAlpha*pow(abs(dot(nb,vb)),1.6)*(1.-smoothstep(12.,148.,abs(vL.z)))); o1 = vec4(0.); return; }      // a beam of light: no edges
         if (uAlpha < .999 && dn > uAlpha) discard;
         if (uCasting > .5) { o0 = vec4(1.); return; }
         vec3 n = normalize(vN); vec3 v = normalize(uEye-vP); if (!gl_FrontFacing) n = -n;
@@ -105,7 +106,7 @@
         c = mix(c, al*1.25+al*al*.6, glow);
         c = fogged(c, vP);
         o0 = vec4(gam(c), 1.);
-        o1 = vec4(oct(n), uId>0. ? uId : uId<0. ? 0. : vId, 1.);
+        o1 = vec4(oct(n), uId<0. || (uMode==2 && uAlpha<1.5 && abs(dot(n,v))>.34) ? 0. : uId>0. ? uId : vId, 1.);      // glass is only outlined at its edges, or its see-through dots would each get a line
       }`,
     /* ---- ground ---- */
     landV: HEAD + `layout(location=0) in vec3 aG; uniform vec3 uNode; out vec3 vP; out vec2 vU;
