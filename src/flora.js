@@ -418,7 +418,7 @@
   const footing = (x, z, y) => { const h = L.h(x, z); if (y === undefined) y = hypot(x - P.x, z - P.z) < 14 ? P.y + .8 : h + .4; const g = L.ground(x, z, max(y, h)); return g.on && g.on.tree ? { y: h, on: null } : g; };
   const earth = p => p.soil !== undefined ? p.soil : !p.moving && p.y > L.h(p.x, p.z) + 25 && (p.r ? p.r > 3 : min(p.w, p.d) > 5);
   const can = (id, x, z) => {
-    const s = species[id], g = footing(x, z), h = g.y; if (!s) return 'rock';
+    const s = species[id], g = footing(x, z), h = g.y; if (!s) return 'rock'; if (hypot(x - P.x, z - P.z) < 14 && abs(h - P.y) > 2.5) return 'rock';
     if (g.on) { if (!earth(g.on)) return 'built'; if (s.sand) return 'notsand'; }
     else { if (h < L.water(x, z) + .12) return 'water'; const k = L.kind(x, z), ny = L.normal(x, z)[1], high = s.low;
       if (L.road(x, z) < 1.2 && h > 1.2 && k !== 'sand') return 'built'; if (s.sand) { if (k !== 'sand' && !(h < 4.4 && L.grass(x, z) < .3)) return 'notsand'; } else if (k === 'sand') return 'sand';
